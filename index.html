@@ -11172,6 +11172,10 @@ goAllToday = function(){
   _cwCursor = n;
   _allCalYear = n.getFullYear();
   _allCalMonth = n.getMonth();
+  var agenda = document.getElementById('allCalMonthAgenda');
+  if (agenda && _cwMiniSel) {
+    _cwMiniSel[_cwMiniKey(agenda, _allCalYear, _allCalMonth)] = n.getDate();
+  }
   renderAllCal();
 };
 
