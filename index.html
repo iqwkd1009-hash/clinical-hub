@@ -11180,6 +11180,10 @@ goAllToday = function(){
   _cwCursor = n;
   _allCalYear = n.getFullYear();
   _allCalMonth = n.getMonth();
+  var agenda = document.getElementById('allCalMonthAgenda');
+  if (agenda && _cwMiniSel) {
+    _cwMiniSel[_cwMiniKey(agenda, _allCalYear, _allCalMonth)] = n.getDate();
+  }
   renderAllCal();
 };
 
@@ -15978,8 +15982,8 @@ window.addEventListener('DOMContentLoaded', _uplStyles);
     '.month-event .ev-spec{text-align:left!important;}',
     '.month-event .ev-range{flex:0 0 auto;margin-left:auto;padding-left:8px;}',
     '.month-event .ev-spec{',
-    '  display:inline-block;width:var(--badge-w,40px);min-width:var(--badge-w,40px);',
-    '  max-width:var(--badge-w,40px);margin-right:6px;',
+    '  display:inline-block;flex:0 0 var(--badge-w,56px);width:var(--badge-w,56px);min-width:var(--badge-w,56px);',
+    '  max-width:var(--badge-w,56px);margin-right:5px;',
     '  background:transparent!important;border:0!important;padding:0!important;',
     '  border-radius:0!important;box-shadow:none!important;',
     '  font-size:9.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;',
@@ -15989,9 +15993,9 @@ window.addEventListener('DOMContentLoaded', _uplStyles);
     '.month-event .ev-time{margin-right:4px;}',
     /* 칸이 좁아지면 고정폭도 같이 줄인다 */
     /* 좁아지면 글자를 줄여서라도 가장 긴 PORTFOLIO 가 안 잘리게 */
-    '@media (max-width:1180px){.month-event{--badge-w:37px;}',
+    '@media (max-width:1180px){.month-event{--badge-w:52px;}',
     '  .month-event .ev-spec{font-size:9px;letter-spacing:.01em;}}',
-    '@media (max-width:980px){.month-event{--badge-w:34px;}',
+    '@media (max-width:980px){.month-event{--badge-w:48px;}',
     '  .month-event .ev-spec{text-transform:none;letter-spacing:0;}}'
   ].join('');
   (document.head || document.documentElement).appendChild(st);
@@ -16273,8 +16277,15 @@ window.addEventListener('DOMContentLoaded', _uplStyles);
     '@media (max-width:1180px){',
     '  #calDdaySummary.in-line{border-left:0;padding-left:0;flex-basis:100%;}}',
     '@media (max-width:760px){',
-    '  .month-nav.in-line{order:-1;flex-basis:100%;}',
-    '  #calDdaySummary.in-line{order:-1;}}'
+    '  #page-all-cal .calendar-first-topline{flex-direction:row;align-items:center;justify-content:flex-start;}',
+    '  #page-all-cal .calendar-first-topline>.calendar-first-left,#page-all-cal .calendar-first-topline>.calendar-first-right{display:contents;}',
+    '  #page-all-cal .calendar-first-topline .calendar-today-btn{order:0;}',
+    '  #page-all-cal .calendar-first-topline .calendar-first-search{order:1;flex:1 1 0;min-width:0;width:auto;}',
+    '  #page-all-cal .calendar-first-topline #allCalSearch{min-width:0;}',
+    '  #page-all-cal .calendar-first-topline .calendar-first-add{order:2;}',
+    '  #page-all-cal .calendar-first-topline .month-nav.in-line{order:3;flex-basis:100%;}',
+    '  #page-all-cal .calendar-first-topline .cal-view-toggle,#page-all-cal .calendar-first-topline .cal-viewsw,#page-all-cal .calendar-first-topline .cw-fbtn,#page-all-cal .calendar-first-topline .calendar-first-count{order:4;}',
+    '  #calDdaySummary.in-line{order:4;}}'
   ].join('');
   (document.head || document.documentElement).appendChild(st);
 
