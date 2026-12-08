@@ -7430,7 +7430,13 @@ var TEAM_COLORS = {
   clinical_sales: { light:'#A63D57', dark:'#D9909F' },  /* 크림슨 */
   digital_sales:  { light:'#4A5E9B', dark:'#9BA9D5' },  /* 인디고 */
   capital_sales:  { light:'#AD5B3C', dark:'#DFA288' },  /* 러스트 */
-  training:       { light:'#3E6B33', dark:'#AECB9B' }   /* 딥그린 */
+  training:       { light:'#3E6B33', dark:'#AECB9B' },  /* 딥그린 */
+  /* v127 — 팀이 아닌 성격의 구분(사내 행사/방문 등)도 같은 자리에서 고른다 */
+  cast:           { light:'#A8327D', dark:'#E89CC8' },  /* 마젠타 */
+  internal_biz:   { light:'#3D5560', dark:'#9EB8C4' },  /* 슬레이트 */
+  company_event:  { light:'#6B7A1F', dark:'#C3CE86' },  /* 올리브 */
+  global_visitor: { light:'#0E7490', dark:'#7BD0E8' },  /* 시안 */
+  others:         { light:'#9AA0A6', dark:'#BDC1C6' }   /* 연회색 */
 };
 function _calColorFor(ev, fallbackSpec){
   if (CAL_COLOR_BY === 'team') {
@@ -7832,7 +7838,9 @@ function _specShort(sp){
 var _TEAM_SHORT = {
   mkt_portfolio:'Portfolio', mkt_macom:'Macom', mkt_ecosystem:'Ecosystem',
   training:'Training',
-  clinical_sales:'Sales', digital_sales:'Digital', capital_sales:'Capital'
+  clinical_sales:'Sales', digital_sales:'Digital', capital_sales:'Capital',
+  cast:'CAST', internal_biz:'Internal', company_event:'Company',
+  global_visitor:'Visitor', others:'Others'
 };
 function _evBadgeColor(ev, sp){
   try {
@@ -9054,7 +9062,7 @@ function calendarFirstInit(){
 }
 
 // Initialization safeguards
-window.CLINICAL_HUB_BUILD='2026-11-12-v126-ecosystem';
+window.CLINICAL_HUB_BUILD='2026-12-08-v127-teams';
 window.addEventListener('DOMContentLoaded',()=>{
   console.log('%cClinical Hub build '+window.CLINICAL_HUB_BUILD,'color:#00837A;font-weight:700');
   const _safe=(label,fn)=>{ try{ fn(); }catch(e){ console.error('[init] '+label+' 실패:',e); } };
@@ -13606,7 +13614,12 @@ var SB_CATS = [
   ['clinical_sales', 'Clinical Sales'],
   ['digital_sales',  'Digital Sales'],
   ['capital_sales',  'Capital Sales'],
-  ['training',       'Training']
+  ['training',       'Training'],
+  ['cast',           'CAST'],
+  ['internal_biz',   'Internal Business Meetings'],
+  ['company_event',  'Company Events'],
+  ['global_visitor', 'Global Visitor'],
+  ['others',         'Others']
 ];
 /* 팀별 종류(소분류). 첫 항목은 항상 '해당없음'(기본값), 마지막은 '기타'. */
 var SB_BAM_TAGS = [
@@ -13649,7 +13662,28 @@ var SB_CAT_TAGS = {
   training: [
     ['tr300',     'TR300'],
     ['event',     '행사']
-  ]
+  ],
+  cast: [
+    ['education', '교육'],
+    ['case_support', '케이스 지원'],
+    ['meeting',   '미팅'],
+    ['event',     '행사']
+  ],
+  internal_biz: [
+    ['meeting',   '미팅'],
+    ['review',    '리뷰'],
+    ['planning',  '기획']
+  ],
+  company_event: [
+    ['event',     '행사'],
+    ['workshop',  '워크샵']
+  ],
+  global_visitor: [
+    ['visit',     '방문'],
+    ['observation','참관'],
+    ['meeting',   '미팅']
+  ],
+  others: []
 };
 /* 모든 팀에 해당없음(맨 앞) / 기타(맨 뒤)를 강제로 붙인다 */
 (function(){
