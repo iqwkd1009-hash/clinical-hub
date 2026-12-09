@@ -1736,6 +1736,83 @@ body.dark #paperGrid > div {
 .conf-btn.prim{background:var(--primary);color:white;}
 .conf-btn.sec{background:var(--surface2);color:var(--text2);border:0.5px solid var(--border);}
 
+/* Conference sessions — inside the detail modal */
+#confModalCard.has-sessions { width:min(560px,94vw); }
+.conf-sessions { margin:0 0 6px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.conf-sessions-head { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+.conf-sessions-title { font-size:12px; font-weight:800; letter-spacing:-0.01em; color:var(--text); }
+.conf-sessions-count {
+  font-family:var(--mono); font-size:10px; font-weight:700; color:var(--text3);
+  background:var(--surface2); border-radius:99px; padding:1px 6px;
+}
+.conf-sessions-own {
+  margin-left:auto; font-size:10px; font-weight:800; color:#fff;
+  background:var(--primary); border-radius:99px; padding:2px 8px;
+}
+.conf-session-list { display:flex; flex-direction:column; gap:8px; }
+.conf-session {
+  border:1px solid var(--border); border-radius:12px; padding:10px 12px;
+  background:var(--surface);
+}
+.conf-session.is-own {
+  background:var(--primary-soft); border-color:var(--primary-mid);
+  box-shadow:inset 3px 0 0 var(--primary);
+}
+.conf-session.is-rival {
+  background:#FFF8EE; border-color:#F3D7A1;
+  box-shadow:inset 3px 0 0 #D97706;
+}
+.conf-session-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.conf-session-badges { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
+.conf-session-badge {
+  display:inline-flex; align-items:center; min-height:20px; padding:2px 7px;
+  border-radius:999px; font-size:10px; font-weight:700; letter-spacing:-0.01em; line-height:1.3;
+}
+.conf-session-badge.own { background:var(--primary); color:#fff; font-weight:800; }
+.conf-session-badge.rival { background:#FEF3E2; color:#92510A; }
+.conf-session-badge.tbd { background:var(--surface2); color:var(--text3); }
+.conf-session-badge.st-fixed { background:#EAF3DE; color:#27500A; }
+.conf-session-badge.st-planned { background:#FEF3E2; color:#92510A; }
+.conf-session-badge.st-tbd { background:var(--surface2); color:var(--text3); }
+.conf-session-time {
+  margin-left:auto; font-family:var(--mono); font-size:11px; font-weight:600;
+  color:var(--text2); line-height:1.4; text-align:right;
+}
+.conf-session-title {
+  margin-top:6px; font-size:14px; font-weight:700; line-height:1.4;
+  letter-spacing:-0.02em; color:var(--text); overflow-wrap:anywhere;
+}
+.conf-session.is-own .conf-session-title { color:var(--primary-dark); }
+.conf-session-room { margin-top:3px; font-size:12px; color:var(--text2); line-height:1.4; }
+.conf-session-meta { margin-top:6px; display:flex; flex-direction:column; gap:2px; }
+.conf-session-meta-row { display:flex; gap:8px; font-size:12px; line-height:1.45; }
+.conf-session-meta-row .k {
+  flex:0 0 36px; font-size:10px; font-weight:700; color:var(--text3);
+  font-family:var(--mono); letter-spacing:0.02em; padding-top:2px;
+}
+.conf-session-meta-row .v { color:var(--text); min-width:0; overflow-wrap:anywhere; }
+.conf-session-meta-row .v.is-tbd { color:var(--text3); }
+.conf-session-link {
+  display:inline-flex; margin-top:6px; font-size:12px; font-weight:700;
+  color:var(--primary); text-decoration:none;
+}
+.conf-session-link:hover { text-decoration:underline; }
+.calendar-detail-chip.session-own {
+  color:var(--primary); background:var(--primary-soft); font-weight:800;
+}
+.sb-box .conf-sessions { margin:2px 0 14px; padding-bottom:12px; }
+.cal-preview-row.is-own { color:var(--primary); font-weight:700; }
+body.dark .conf-session.is-rival { background:#2A2116; border-color:#6B4E22; }
+body.dark .conf-session-badge.rival,
+body.dark .conf-session-badge.st-planned { background:#3A2A12; color:#F6BE55; }
+body.dark .conf-session-badge.st-fixed { background:#1C3324; color:#AECB9B; }
+body.dark .conf-session.is-own .conf-session-title { color:var(--primary); }
+@media (max-width:520px) {
+  .conf-session { padding:9px 10px; }
+  .conf-session-title { font-size:13px; }
+  .conf-session-time { font-size:10px; }
+}
+
 /* ── Multi-day span ── */
 .month-event.span-start { border-radius:4px 0 0 4px !important; margin-right:-1px; }
 .month-event.span-mid   { border-radius:0 !important; margin-left:-1px; margin-right:-1px; }
@@ -7504,8 +7581,17 @@ function _calendarCompactCard(ev,today,showSpec,fallbackSpec){
   if(ev.organizer||ev.host){const host=document.createElement('span');host.innerHTML='• <span>'+_safeText(ev.organizer||ev.host)+'</span>';meta.appendChild(host);}
   body.appendChild(meta);
 
-  if(ev.system||ev.duty){
+  let sessList=[];
+  try { sessList=sessionsForEvent(ev)||[]; } catch(e) { sessList=[]; }
+  if(ev.system||ev.duty||sessList.length){
     const chips=document.createElement('div'); chips.className='calendar-card-chips';
+    if(sessList.length){
+      const own=sessList.filter(s=>s.companyType==='자사').length;
+      const c=document.createElement('span');
+      c.className='calendar-detail-chip'+(own?' session-own':'');
+      c.textContent=own?('자사 세션 '+own):('세션 '+sessList.length);
+      chips.appendChild(c);
+    }
     if(ev.system){const c=document.createElement('span');c.className='calendar-detail-chip system';c.textContent='System · '+ev.system;chips.appendChild(c);}
     if(ev.duty){const c=document.createElement('span');c.className='calendar-detail-chip';c.textContent='Duty · '+ev.duty;chips.appendChild(c);}
     body.appendChild(chips);
@@ -8371,6 +8457,7 @@ function ensureConfModal(){
 function closeConfModal(){ const m=document.getElementById('confModal'); if(m)m.classList.remove('open'); document.body.style.overflow=''; }
 function openConfModal(ev){
   if(!ev) return;
+  window._openConfEvent = ev;
   const m=ensureConfModal(), banner=m.querySelector('#confModalBanner'), body=m.querySelector('#confModalBody'), foot=m.querySelector('#confModalFooter');
   const tag=calTagLabel(ev.tag), date=(ev.end&&ev.end!==ev.start)?`${ev.start} ~ ${ev.end}`:(ev.start||'');
   banner.innerHTML=''; banner.style.background='linear-gradient(135deg,var(--primary),var(--primary-dark))';
@@ -8383,7 +8470,8 @@ function openConfModal(ev){
     [_icon('team'),'담당 팀', (typeof SB_CAT_LABEL!=='undefined' ? (SB_CAT_LABEL[(ev.category||'marketing')]||'') : '')],
     [_icon('pin'),'장소',ev.loc],[_icon('org'),'주최',ev.organizer],[_icon('chip'),'System',ev.system],
     [_icon('users'),'Duty',ev.duty],[_icon('note'),'Note',ev.note]].filter(r=>r[2]);
-  rows.forEach(([icon,label,value])=>{ const row=document.createElement('div'); row.className='conf-row'; const i=document.createElement('div');i.className='conf-row-icon';i.textContent=icon; const l=document.createElement('div');l.className='conf-row-label';l.textContent=label; const v=document.createElement('div');v.className='conf-row-val';v.textContent=value; row.append(i,l,v); body.appendChild(row); });
+  rows.forEach(([icon,label,value])=>{ const row=document.createElement('div'); row.className='conf-row'; const i=document.createElement('div');i.className='conf-row-icon'; if(typeof icon==='string' && icon.indexOf('<svg')===0) i.innerHTML=icon; else i.textContent=icon||''; const l=document.createElement('div');l.className='conf-row-label';l.textContent=label; const v=document.createElement('div');v.className='conf-row-val';v.textContent=value; row.append(i,l,v); body.appendChild(row); });
+  try { appendConferenceSessions(body, ev); } catch (err) { console.warn('[sessions]', err); }
   foot.innerHTML='';
   if(ev.url){ const a=document.createElement('a');a.className='conf-btn prim';a.href=ev.url;a.target='_blank';a.rel='noopener';a.textContent='공식 페이지 열기';foot.appendChild(a); }
   if(ev.agendaData){ const a=document.createElement('a');a.className='conf-btn sec';a.href=ev.agendaData;a.target='_blank';a.rel='noopener';a.textContent=ev.agendaName||'Agenda';foot.appendChild(a); }
@@ -8797,6 +8885,7 @@ function calendarDetailHTML(ev,actions=true){
   if(ev.duty) rows.push('<div class="cal-preview-row"><span class="k">✓</span><span>'+safe(ev.duty)+'</span></div>');
   return '<div class="cal-preview-head"><span class="cal-preview-dot" style="background:'+clr+'"></span><span class="cal-preview-spec" style="color:'+clr+'">'+safe(_SPEC_LABELS_CF[spec]||spec.toUpperCase())+'</span><span class="cal-preview-type">'+((meta.icon?meta.icon+' ':'')+(meta.label||''))+'</span></div>'+
     '<div class="cal-preview-title">'+safe(ev.name||'Event')+'</div>'+rows.join('')+
+    _sessionPreviewLine(ev)+
     (actions?'<div class="cal-preview-actions"><button type="button" class="cal-preview-btn primary" data-detail>상세 보기</button>'+(ev.url?'<button type="button" class="cal-preview-btn secondary" data-link>사이트</button>':'')+'</div>':'');
 }
 function positionCalendarPreview(anchor,card){
@@ -9073,7 +9162,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   _safe('startOnAllCalendar',()=>switchSpecAll(document.getElementById('spec-all')));
   // Render embedded data immediately so the UI is clickable even when external CSV loading is blocked.
   try{ renderVideos(); }catch(e){ console.error('Initial video render failed',e); }
-  Promise.allSettled([loadVideosFromSheet(),loadArticlesFromSheet(),loadPapersFromSheet(),loadConferencesFromSheet(),loadCardiacResources(),loadAllSpecVideos(),loadAllSpecCalendars()])
+  Promise.allSettled([loadVideosFromSheet(),loadArticlesFromSheet(),loadPapersFromSheet(),loadConferencesFromSheet(),loadCardiacResources(),loadAllSpecVideos(),loadAllSpecCalendars(),loadSessions()])
     .then(()=>{ _safe('calendarFirstInit(2)',()=>calendarFirstInit()); if(currentSpec && !['gyn','all'].includes(currentSpec)){ renderSpecCal(currentSpec); if((_specCalView[currentSpec]||'month')==='month') renderSpecMonth(currentSpec); } else if(currentSpec==='all'){ renderAllCal(); const hc=document.getElementById('headerCount'); if(hc) hc.textContent='ALL'; } else if(currentSpec==='gyn'&&_calView==='month'){ renderMonthView(); } });
 });
 
@@ -16878,6 +16967,444 @@ window.addEventListener('DOMContentLoaded', _uplStyles);
   window.addEventListener('DOMContentLoaded', _shStyles);
 
 })();
+
+/* ══════════════════════════════════════════════════════════════
+   학회 세션 (산업 세션 · 워크숍 · 라이브 서저리)
+   매주 갱신: 캘린더와 같은 구글 시트에 탭 이름 GYN_sessions 를 만들고
+   행만 추가한다. 코드 수정은 필요 없다.
+   탭이 없거나 헤더가 다르면 아래 시드를 그대로 보여 미리보기가 된다.
+   유효한 세션이 한 줄이라도 있으면 시드 대신 그 탭 전체가 목록이 된다.
+
+   Supabase sessions 테이블은 없다. 테이블을 만들려면 소유자 계정의
+   SQL 이 필요하고, 이 페이지의 anon 키로는 만들 수 없다.
+   시트 탭은 지금 캘린더가 쓰는 공개 CSV 와 같은 방식이다.
+
+   헤더 (1행):
+   conference,date,start_time,end_time,title,room,speaker,hospital,sponsor,company_type,company,status,url
+   company_type: 자사 | 경쟁사 | 미정
+   status: 확정 | 예정 | 미정
+   시간은 한국시간(KST). conference 는 캘린더의 학회명.
+   이름 읽기가 안 될 때만 SESSION_SHEET_GID 에 탭 gid 를 적는다.
+   ══════════════════════════════════════════════════════════════ */
+var SESSION_SHEET_NAME = 'GYN_sessions';
+var SESSION_SHEET_GID = '';
+var _SESS_STOP = {
+  conference:1, meeting:1, annual:1, congress:1, workshop:1, symposium:1,
+  course:1, session:1, sessions:1, the:1, and:1, for:1, day:1, of:1, on:1
+};
+var _KSGO_2027 = {
+  conference: 'KSGO International Conference 2027',
+  aliases: ['KSGO(대한부인종양학회) International', 'KSGO International'],
+  eventId: '31565ca9-b0c0-4b43-8cb2-654ec6be2b11',
+  eventStart: '2027-04-02',
+  eventEnd: '2027-04-04',
+  url: 'https://www.ksgo.org/program'
+};
+var SESSION_SEED = [
+  Object.assign({}, _KSGO_2027, {
+    date:'2027-04-02', startTime:'10:00', endTime:'17:00',
+    title:'INTUITIVE Robotic Surgical Workshop for Gynecologic Cancers',
+    room:'Maple Room (프리콩그레스)', speaker:'', hospital:'',
+    sponsor:'Intuitive', companyType:'자사', company:'Intuitive', status:'확정'
+  }),
+  Object.assign({}, _KSGO_2027, {
+    date:'2027-04-03', startTime:'12:10', endTime:'12:50',
+    title:'Industry Session I~IV (4 parallel)',
+    room:'', speaker:'', hospital:'',
+    sponsor:'', companyType:'미정', company:'', status:'미정'
+  }),
+  Object.assign({}, _KSGO_2027, {
+    date:'2027-04-03', startTime:'13:30', endTime:'16:30',
+    title:'Live Surgery',
+    room:'', speaker:'', hospital:'',
+    sponsor:'', companyType:'미정', company:'', status:'미정'
+  })
+];
+var CONF_SESSIONS = SESSION_SEED.slice();
+var _sessionSource = 'seed';
+
+function _sessCore(s) {
+  return String(s || '')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/（[^）]*）/g, ' ')
+    .replace(/\[[^\]]*\]/g, ' ');
+}
+function _sessFold(s) {
+  return _sessCore(s).toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
+}
+function _sessTokens(s) {
+  return _sessCore(s).toLowerCase().split(/[^a-z0-9가-힣]+/).filter(Boolean);
+}
+function _sessMeaningful(tokens) {
+  var out = [];
+  for (var i = 0; i < tokens.length; i++) {
+    var t = tokens[i];
+    if (_SESS_STOP[t] || /^\d{4}$/.test(t) || t.length < 2) continue;
+    out.push(t);
+  }
+  return out;
+}
+function _sessNameMatch(a, b) {
+  var fa = _sessFold(a), fb = _sessFold(b);
+  if (!fa || !fb) return false;
+  if (fa === fb) return true;
+  var ma = _sessMeaningful(_sessTokens(a));
+  var mb = _sessMeaningful(_sessTokens(b));
+  if (!ma.length || !mb.length) return false;
+  var setB = {};
+  mb.forEach(function (t) { setB[t] = 1; });
+  var shared = ma.filter(function (t) { return setB[t]; });
+  var acronym = shared.filter(function (t) { return /^[a-z]{3,6}$/.test(t); });
+  var words = shared.filter(function (t) { return t.length >= 5 && !/^[a-z]{3,6}$/.test(t); });
+  var small = ma.length <= mb.length ? ma : mb;
+  var setShared = {};
+  shared.forEach(function (t) { setShared[t] = 1; });
+  if (small.length >= 2 && acronym.length >= 1 && small.every(function (t) { return setShared[t]; })) return true;
+  return acronym.length >= 1 && words.length >= 1;
+}
+function _sessInRange(date, start, end) {
+  if (!date || !start) return false;
+  var d = String(date).slice(0, 10);
+  var s = String(start).slice(0, 10);
+  var e = String(end || start).slice(0, 10);
+  if (e < s) e = s;
+  return d >= s && d <= e;
+}
+function _sessionMatches(s, ev) {
+  if (!s || !ev) return false;
+  if (s.eventId && ev._id && String(s.eventId) === String(ev._id)) return true;
+  var names = [s.conference].concat(s.aliases || []).filter(Boolean);
+  if (!names.some(function (n) { return _sessNameMatch(n, ev.name); })) return false;
+  return _sessInRange(s.date, ev.start, ev.end || ev.start);
+}
+function sessionsForEvent(ev) {
+  var all = CONF_SESSIONS || [];
+  var hits = [];
+  for (var i = 0; i < all.length; i++) {
+    if (_sessionMatches(all[i], ev)) hits.push(all[i]);
+  }
+  hits.sort(function (a, b) {
+    return (a.date + ' ' + (a.startTime || '') + ' ' + a.title).localeCompare(b.date + ' ' + (b.startTime || '') + ' ' + b.title);
+  });
+  return hits;
+}
+function _sessionPreviewLine(ev) {
+  try {
+    var list = sessionsForEvent(ev);
+    if (!list.length) return '';
+    var own = list.filter(function (s) { return s.companyType === '자사'; }).length;
+    var label = own ? ('세션 ' + list.length + ' · 자사 ' + own) : ('세션 ' + list.length);
+    return '<div class="cal-preview-row' + (own ? ' is-own' : '') + '"><span class="k">◆</span><span>' + _safeText(label) + '</span></div>';
+  } catch (e) { return ''; }
+}
+
+function _isoDate(v) {
+  var m = String(v || '').trim().match(/(\d{4})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{1,2})/);
+  if (!m) return '';
+  return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+}
+function _hhmm(t) {
+  var m = String(t || '').trim().match(/(\d{1,2})\s*:\s*(\d{2})/);
+  if (!m) return '';
+  var h = Number(m[1]);
+  if (h > 23 || Number(m[2]) > 59) return '';
+  return String(h).padStart(2, '0') + ':' + m[2];
+}
+function _splitTimeRange(raw) {
+  var s = String(raw || '').trim();
+  if (!s) return { start:'', end:'' };
+  var m = s.match(/(\d{1,2}\s*:\s*\d{2})\s*(?:-|~|–|—|∼|to)+\s*(\d{1,2}\s*:\s*\d{2})/i);
+  if (m) return { start:_hhmm(m[1]), end:_hhmm(m[2]) };
+  return { start:_hhmm(s), end:'' };
+}
+function _httpUrl(v) {
+  var s = String(v || '').trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  return '';
+}
+function _normalizeCompanyType(raw, company) {
+  var s = String(raw || '').trim();
+  var sl = s.toLowerCase();
+  var comp = String(company || '').trim();
+  if (!s || sl === '미정' || sl === 'tbd' || sl === '-' || sl === 'n/a' || sl === 'na' || sl === 'blank' || sl === '없음') {
+    return { companyType:'미정', company:comp };
+  }
+  if (sl === '자사' || sl === 'intuitive' || sl === 'own' || sl === '인튜이티브' || sl === 'isi') {
+    return { companyType:'자사', company:comp || 'Intuitive' };
+  }
+  if (sl === '경쟁사' || sl === 'competitor' || sl === 'rival' || sl === '타사') {
+    return { companyType:'경쟁사', company:comp };
+  }
+  return { companyType:'경쟁사', company:comp || s };
+}
+function _normalizeStatus(raw) {
+  var sl = String(raw || '').trim().toLowerCase();
+  if (sl === '확정' || sl === 'confirmed' || sl === 'fixed' || sl === 'confirm') return '확정';
+  if (sl === '예정' || sl === 'planned' || sl === 'scheduled' || sl === 'tentative') return '예정';
+  return '미정';
+}
+function _sheetCell(headers, row, keys) {
+  for (var k = 0; k < keys.length; k++) {
+    var i = headers.indexOf(String(keys[k]).toLowerCase());
+    if (i >= 0 && row[i] != null && String(row[i]).trim() !== '') return String(row[i]).trim();
+  }
+  return '';
+}
+function _sessionFromCells(headers, row) {
+  var title = _sheetCell(headers, row, ['title', '제목', '세션', '세션명', 'session']);
+  var date = _isoDate(_sheetCell(headers, row, ['date', '날짜', '일자', 'session_date', '세션날짜']));
+  if (!title || !date) return null;
+  var range = _splitTimeRange(_sheetCell(headers, row, ['time', '시간']));
+  var startTime = _hhmm(_sheetCell(headers, row, ['start_time', '시작시간', '시작시각'])) || range.start;
+  var endTime = _hhmm(_sheetCell(headers, row, ['end_time', '종료시간', '종료시각'])) || range.end;
+  var companyRaw = _normalizeCompanyType(
+    _sheetCell(headers, row, ['company_type', 'companytype', '구분', '자사여부', '유형']),
+    _sheetCell(headers, row, ['company', '회사', '기업', '경쟁사명'])
+  );
+  var conference = _sheetCell(headers, row, ['conference', 'event', '학회', '학회명', 'event_name']);
+  return {
+    conference: conference,
+    aliases: [],
+    eventId: _sheetCell(headers, row, ['event_id', 'eventid', '일정id']),
+    eventStart: _isoDate(_sheetCell(headers, row, ['event_start', '학회시작'])),
+    eventEnd: _isoDate(_sheetCell(headers, row, ['event_end', '학회종료'])),
+    date: date,
+    startTime: startTime,
+    endTime: endTime,
+    title: title,
+    room: _sheetCell(headers, row, ['room', '장소', '룸', 'place']),
+    speaker: _sheetCell(headers, row, ['speaker', '연자', '발표', '발표자']),
+    hospital: _sheetCell(headers, row, ['hospital', '병원', '소속']),
+    sponsor: _sheetCell(headers, row, ['sponsor', '후원', '스폰서', 'platform', '플랫폼']),
+    companyType: companyRaw.companyType,
+    company: companyRaw.company,
+    status: _normalizeStatus(_sheetCell(headers, row, ['status', '상태'])),
+    url: _httpUrl(_sheetCell(headers, row, ['url', 'link', '링크', '공식링크']))
+  };
+}
+function _parseSessionSheet(text) {
+  if (typeof parseCSV !== 'function') return [];
+  var rows = parseCSV(String(text || ''));
+  var headerAt = -1;
+  var titleKeys = { title:1, '제목':1, '세션':1, '세션명':1, session:1 };
+  var dateKeys = { date:1, '날짜':1, '일자':1, session_date:1, '세션날짜':1 };
+  for (var i = 0; i < rows.length && i < 10; i++) {
+    var h = (rows[i] || []).map(function (c) { return String(c || '').replace(/^\uFEFF/g, '').trim().toLowerCase(); });
+    var hasTitle = h.some(function (x) { return titleKeys[x]; });
+    var hasDate = h.some(function (x) { return dateKeys[x]; });
+    if (hasTitle && hasDate) { headerAt = i; break; }
+  }
+  if (headerAt < 0) return [];
+  var headers = rows[headerAt].map(function (c) { return String(c || '').replace(/^\uFEFF/g, '').trim().toLowerCase(); });
+  var out = [];
+  for (var r = headerAt + 1; r < rows.length; r++) {
+    var rec = _sessionFromCells(headers, rows[r] || []);
+    if (rec) out.push(rec);
+  }
+  return out;
+}
+function _sessionSheetUrls() {
+  var urls = [];
+  var name = SESSION_SHEET_NAME || 'GYN_sessions';
+  if (SESSION_SHEET_GID && typeof BASE_PUB === 'string') {
+    urls.push(BASE_PUB + '?gid=' + encodeURIComponent(SESSION_SHEET_GID) + '&single=true&output=csv');
+  }
+  if (typeof BASE_PUB === 'string') {
+    urls.push(BASE_PUB + '?sheet=' + encodeURIComponent(name) + '&output=csv');
+  }
+  if (typeof SOURCE_SHEET_ID === 'string' && SOURCE_SHEET_ID) {
+    urls.push('https://docs.google.com/spreadsheets/d/' + SOURCE_SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(name));
+  }
+  return urls;
+}
+async function _sessionFetchText(url) {
+  var fetchFn = (typeof _sbRawFetch === 'function') ? _sbRawFetch : window.fetch.bind(window);
+  var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 5000) : null;
+  try {
+    var r = await fetchFn(url, { cache:'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var text = await r.text();
+    if (!text || /<html/i.test(text)) throw new Error('not csv');
+    return text;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+async function loadSessions() {
+  var urls = _sessionSheetUrls();
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var text = await _sessionFetchText(urls[i]);
+      var parsed = _parseSessionSheet(text);
+      if (parsed.length) {
+        CONF_SESSIONS = parsed;
+        _sessionSource = 'sheet';
+        console.info('[sessions] sheet ' + parsed.length + '건');
+        if (window._openConfEvent && document.getElementById('confModal') && document.getElementById('confModal').classList.contains('open')) {
+          try { openConfModal(window._openConfEvent); } catch (e) {}
+        }
+        return parsed;
+      }
+    } catch (e) {}
+  }
+  if (_sessionSource !== 'sheet') {
+    CONF_SESSIONS = SESSION_SEED.slice();
+    _sessionSource = 'seed';
+  }
+  console.info('[sessions] seed ' + CONF_SESSIONS.length + '건');
+  return CONF_SESSIONS;
+}
+
+function _sessionWhen(s) {
+  var day = '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s.date || '')) {
+    var p = s.date.split('-').map(Number);
+    var wd = ['일','월','화','수','목','금','토'][new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+    day = p[1] + '/' + p[2] + ' (' + wd + ')';
+  }
+  var clock = '';
+  if (s.startTime && s.endTime) clock = s.startTime + '–' + s.endTime;
+  else if (s.startTime) clock = s.startTime;
+  var time = clock ? (clock + ' KST') : '시간 미정';
+  return day ? (day + ' · ' + time) : time;
+}
+function _sessionPeople(s) {
+  var bits = [s.speaker, s.hospital].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+  return bits.length ? bits.join(' · ') : '미정';
+}
+function _sessionSponsor(s) {
+  var v = String(s.sponsor || '').trim();
+  if (!v || v === '-' || v === '미정' || v.toLowerCase() === 'tbd') return '미정';
+  return v;
+}
+function _sessionMetaRow(label, value) {
+  var row = document.createElement('div');
+  row.className = 'conf-session-meta-row';
+  var k = document.createElement('span');
+  k.className = 'k';
+  k.textContent = label;
+  var v = document.createElement('span');
+  v.className = 'v' + (value === '미정' ? ' is-tbd' : '');
+  v.textContent = value;
+  row.append(k, v);
+  return row;
+}
+function _appendSessionCard(listEl, s) {
+  var card = document.createElement('article');
+  var kind = s.companyType === '자사' ? 'is-own' : (s.companyType === '경쟁사' ? 'is-rival' : 'is-tbd');
+  card.className = 'conf-session ' + kind;
+
+  var top = document.createElement('div');
+  top.className = 'conf-session-top';
+  var badges = document.createElement('div');
+  badges.className = 'conf-session-badges';
+
+  var who = document.createElement('span');
+  who.className = 'conf-session-badge ' + (s.companyType === '자사' ? 'own' : (s.companyType === '경쟁사' ? 'rival' : 'tbd'));
+  if (s.companyType === '자사') who.textContent = '자사';
+  else if (s.companyType === '경쟁사') who.textContent = s.company ? ('경쟁사 · ' + s.company) : '경쟁사';
+  else who.textContent = '구분 미정';
+  badges.appendChild(who);
+
+  var st = document.createElement('span');
+  var stKey = s.status === '확정' ? 'st-fixed' : (s.status === '예정' ? 'st-planned' : 'st-tbd');
+  st.className = 'conf-session-badge ' + stKey;
+  st.textContent = s.status === '미정' ? '상태 미정' : (s.status || '상태 미정');
+  badges.appendChild(st);
+
+  var time = document.createElement('div');
+  time.className = 'conf-session-time';
+  time.textContent = _sessionWhen(s);
+  top.append(badges, time);
+  card.appendChild(top);
+
+  var title = document.createElement('div');
+  title.className = 'conf-session-title';
+  title.textContent = s.title || '';
+  card.appendChild(title);
+
+  if (s.room) {
+    var room = document.createElement('div');
+    room.className = 'conf-session-room';
+    room.textContent = s.room;
+    card.appendChild(room);
+  }
+
+  var meta = document.createElement('div');
+  meta.className = 'conf-session-meta';
+  meta.appendChild(_sessionMetaRow('연자', _sessionPeople(s)));
+  meta.appendChild(_sessionMetaRow('후원', _sessionSponsor(s)));
+  card.appendChild(meta);
+
+  if (s.url) {
+    var a = document.createElement('a');
+    a.className = 'conf-session-link';
+    a.href = s.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = '공식 링크';
+    card.appendChild(a);
+  }
+  listEl.appendChild(card);
+}
+function _buildConferenceSessions(ev) {
+  var list = sessionsForEvent(ev);
+  if (!list.length) return null;
+  var section = document.createElement('section');
+  section.className = 'conf-sessions';
+  section.setAttribute('aria-label', '세션');
+
+  var head = document.createElement('div');
+  head.className = 'conf-sessions-head';
+  var title = document.createElement('div');
+  title.className = 'conf-sessions-title';
+  title.textContent = '세션';
+  var count = document.createElement('span');
+  count.className = 'conf-sessions-count';
+  count.textContent = String(list.length);
+  head.append(title, count);
+  var ownN = list.filter(function (s) { return s.companyType === '자사'; }).length;
+  if (ownN) {
+    var own = document.createElement('span');
+    own.className = 'conf-sessions-own';
+    own.textContent = '자사 ' + ownN;
+    head.appendChild(own);
+  }
+  section.appendChild(head);
+
+  var listEl = document.createElement('div');
+  listEl.className = 'conf-session-list';
+  list.forEach(function (s) { _appendSessionCard(listEl, s); });
+  section.appendChild(listEl);
+  return section;
+}
+function appendConferenceSessions(body, ev) {
+  var card = body && body.closest ? body.closest('#confModalCard') : null;
+  var section = _buildConferenceSessions(ev);
+  if (card) card.classList.toggle('has-sessions', !!section);
+  if (!section || !body) return;
+  body.insertBefore(section, body.firstChild);
+  body.scrollTop = 0;
+}
+/* 저장된 일정은 클릭 시 수정 폼이 열린다. 세션은 그 폼 안에도 읽기 전용으로 붙인다.
+   저장 내용(events)에는 세션을 넣지 않는다. */
+var _sessOrigOpenEventForm = (typeof openEventForm === 'function') ? openEventForm : null;
+if (_sessOrigOpenEventForm) {
+  openEventForm = function (ev) {
+    var result = _sessOrigOpenEventForm.apply(this, arguments);
+    try {
+      var box = document.querySelector('#sbOverlay .sb-box');
+      var section = box && _buildConferenceSessions(ev);
+      if (box && section) {
+        var head = box.querySelector('.sb-h');
+        if (head && head.nextSibling) box.insertBefore(section, head.nextSibling);
+        else box.appendChild(section);
+      }
+    } catch (err) { console.warn('[sessions]', err); }
+    return result;
+  };
+}
 
 </script>
 
